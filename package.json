@@ -7,7 +7,7 @@
     "dev:turbo": "next dev --turbo",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint app components lib __tests__ scripts site.config.ts next.config.ts proxy.ts",
     "images:webp": "node scripts/convert-jpg-to-webp.mjs && node scripts/rewrite-image-refs.mjs",
     "i18n:extract": "node scripts/extract-jsx-translations.mjs",
     "test": "vitest run",

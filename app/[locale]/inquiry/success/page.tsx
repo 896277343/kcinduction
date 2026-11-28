@@ -44,6 +44,8 @@ export default async function InquirySuccessPage({
   const isSuccess = status === "success";
   const failureMessage = reason === "content_length"
     ? "Project details must contain 5–2000 characters. Please shorten or expand your message and submit it again."
+    : reason === "invalid_input"
+      ? "Please provide a valid email address and project details (5–2000 characters), then submit again."
     : reason === "content_link"
       ? "The inquiry system does not accept links in project details. Please remove the link and submit again."
       : reason === "name_length"

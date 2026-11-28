@@ -40,6 +40,7 @@ describe("inquiry submission", () => {
     expect(new Headers(init.headers).get("User-Agent")).toBe("Test Browser");
     expect(new Headers(init.headers).get("X-Forwarded-For")).toBe("203.0.113.10");
     expect(new URLSearchParams(init.body as string).get("name")).toBe("Not provided");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("does not treat a plain HTTP 200 HTML page as confirmed success", async () => {
@@ -65,5 +66,34 @@ describe("inquiry submission", () => {
     const response = await POST(inquiryRequest());
 
     expect(response.headers.get("location")).toContain("reason=content_length");
+  });
+
+  it("rejects invalid email and short content without calling the upstream", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    const request = new NextRequest("http://localhost:3010/api/inquiry", {
+      method: "POST",
+      body: new URLSearchParams({ email: "not-an-email", content: "hi" }),
+    });
+
+    const response = await POST(request);
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toContain("reason=invalid_input");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("does not forward arbitrary form fields", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("ok", { status: 200, headers: { "X-RAY-Code": "Success" } }),
+    );
+    const request = new NextRequest("http://localhost:3010/api/inquiry", {
+      method: "POST",
+      body: new URLSearchParams({ email: "test@example.com", content: "A valid heating inquiry", unexpected: "secret" }),
+    });
+
+    await POST(request);
+
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(new URLSearchParams(init.body as string).has("unexpected")).toBe(false);
   });
 });

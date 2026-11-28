@@ -109,7 +109,8 @@ describe("POST /api/revalidate", () => {
     expect(mockRevalidateTag).toHaveBeenCalledWith("posts-page-1", {
       expire: 0,
     });
-    expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
+    expect(mockRevalidatePath).not.toHaveBeenCalledWith("/", "layout");
+    expect(mockRevalidateTag).not.toHaveBeenCalledWith("transposh-en", { expire: 0 });
   });
 
   it("revalidates category tags", async () => {
@@ -188,12 +189,37 @@ describe("POST /api/revalidate", () => {
     );
   });
 
-  it("always revalidates layout path", async () => {
+  it("revalidates layout and translations only for explicit global changes", async () => {
     const { POST } = await import("@/app/api/revalidate/route");
-    const req = createRequest({ contentType: "post" }, "test-secret");
+    const req = createRequest({ contentType: "translation" }, "test-secret");
     await POST(req);
 
     expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
+    expect(mockRevalidateTag).toHaveBeenCalledWith("transposh-en", { expire: 0 });
+  });
+
+  it("accepts the packaged WordPress plugin payload", async () => {
+    const { POST } = await import("@/app/api/revalidate/route");
+    const res = await POST(createRequest({ type: "post", data: { id: 9, slug: "example" } }, "test-secret"));
+    expect(res.status).toBe(200);
+    expect(mockRevalidateTag).toHaveBeenCalledWith("post-9", { expire: 0 });
+    expect(mockRevalidatePath).not.toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("does not flush caches for the packaged plugin connection test", async () => {
+    const { POST } = await import("@/app/api/revalidate/route");
+    const res = await POST(createRequest({ type: "test", data: { message: "Test from WordPress" } }, "test-secret"));
+    expect(res.status).toBe(200);
+    expect(mockRevalidateTag).not.toHaveBeenCalled();
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("rejects requests when the server secret is unconfigured", async () => {
+    vi.stubEnv("WORDPRESS_WEBHOOK_SECRET", "");
+    const { POST } = await import("@/app/api/revalidate/route");
+    const res = await POST(createRequest({ contentType: "all" }));
+    expect(res.status).toBe(503);
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 
   it("returns revalidated response with timestamp", async () => {

@@ -1,8 +1,6 @@
-// Proxy for lightweight auth checks on protected admin routes
 import { NextRequest, NextResponse } from "next/server";
 import { defaultLocale, isLocale } from "@/lib/i18n/config";
 
-const protectedRoutes = ["/admin"];
 const removedContentRoutes = ["/posts", "/pages"];
 
 export function proxy(request: NextRequest) {
@@ -23,20 +21,6 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  if (pathname === "/admin/login") {
-    return NextResponse.next();
-  }
-
-  if (protectedRoutes.some((route) => pathname.startsWith(route))) {
-    const authCookie = request.cookies.get("admin_auth");
-
-    if (!authCookie) {
-      const loginUrl = new URL("/admin/login", request.url);
-      loginUrl.searchParams.set("redirect", pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-  }
-
   if (!isLocale(firstSegment)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
@@ -48,5 +32,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|admin|_next|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)", "/admin/:path*"],
+  matcher: ["/((?!api|admin|_next|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)"],
 };

@@ -3,6 +3,7 @@ import { siteConfig } from "@/site.config";
 import { getPublishedLocales, localizePath } from "@/lib/i18n/config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const publishedLocales = getPublishedLocales();
   const staticPaths = [
     "/",
     "/about",
@@ -48,9 +49,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/induction-heating-system-comparison": "2026-10-15",
   };
 
-  const staticUrls: MetadataRoute.Sitemap = getPublishedLocales().flatMap((locale) =>
+  const staticUrls: MetadataRoute.Sitemap = publishedLocales.flatMap((locale) =>
     staticPaths.map((path) => ({
-      url: `${siteConfig.site_domain}${localizePath(path, locale) === "/" ? "" : localizePath(path, locale)}`,
+      url: new URL(localizePath(path, locale), siteConfig.site_domain).toString(),
+      alternates: {
+        languages: {
+          ...Object.fromEntries(publishedLocales.map((language) => [language, new URL(localizePath(path, language), siteConfig.site_domain).toString()])),
+          "x-default": new URL(localizePath(path, "en"), siteConfig.site_domain).toString(),
+        },
+      },
       lastModified: new Date(staticLastModifiedMap[path] ?? "2026-05-10"),
       changeFrequency: "monthly" as const,
       priority:

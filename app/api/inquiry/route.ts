@@ -1,8 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isIP } from "node:net";
+import { z } from "zod";
 import { siteConfig } from "@/site.config";
 
-const INQUIRY_ENDPOINT = "https://inquiry.sf6sf6.com/updata_ppc.php";
+const INQUIRY_ENDPOINT = process.env.INQUIRY_ENDPOINT_URL || "https://inquiry.sf6sf6.com/updata_ppc.php";
+const inquirySchema = z.object({
+  email: z.string().trim().email().max(254),
+  content: z.string().trim().min(5).max(2000),
+  name: z.string().trim().max(30).refine((value) => !value || value.length >= 2).optional(),
+  product_name: z.string().trim().max(200).optional(),
+  product_slug: z.string().trim().max(160).optional(),
+  product_model: z.string().trim().max(160).optional(),
+  company: z.string().trim().max(200).optional(),
+  country: z.string().trim().max(120).optional(),
+  phone: z.string().trim().max(80).optional(),
+  from_company: z.string().trim().max(200).optional(),
+  referer: z.string().trim().max(500).optional(),
+  landing_page: z.string().trim().max(200).optional(),
+  consent: z.enum(["yes"]).optional(),
+});
 
 function firstValue(value: FormDataEntryValue | null): string {
   return typeof value === "string" ? value : "";
@@ -17,7 +33,12 @@ function sanitizePath(path: string, fallback: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const formData = await request.formData();
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json({ message: "Invalid form data" }, { status: 400 });
+  }
 
   const successPath = sanitizePath(
     firstValue(formData.get("success_path")),
@@ -27,16 +48,21 @@ export async function POST(request: NextRequest) {
     firstValue(formData.get("failure_path")),
     successPath
   );
-  const productName = firstValue(formData.get("product_name"));
-  const productSlug = firstValue(formData.get("product_slug"));
-
-  formData.delete("success_path");
-  formData.delete("failure_path");
-
+  const fields = Object.fromEntries(
+    Object.keys(inquirySchema.shape).map((key) => [key, firstValue(formData.get(key)) || undefined]),
+  );
+  const parsed = inquirySchema.safeParse(fields);
+  if (!parsed.success) {
+    const redirectUrl = new URL(failurePath, siteConfig.site_domain);
+    redirectUrl.searchParams.set("status", "error");
+    redirectUrl.searchParams.set("reason", "invalid_input");
+    return NextResponse.redirect(redirectUrl, { status: 303 });
+  }
+  const productName = parsed.data.product_name ?? "";
+  const productSlug = parsed.data.product_slug ?? "";
   const payload = new URLSearchParams();
-
-  for (const [key, value] of formData.entries()) {
-    if (typeof value === "string") payload.append(key, value);
+  for (const [key, value] of Object.entries(parsed.data)) {
+    if (value !== undefined) payload.set(key, value);
   }
 
   // The receiving system historically expects a name. Keep the field optional
@@ -65,6 +91,7 @@ export async function POST(request: NextRequest) {
       headers,
       body: payload.toString(),
       cache: "no-store",
+      signal: AbortSignal.timeout(20000),
     });
 
     const responseBody = (await response.text()).trim();

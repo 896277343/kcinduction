@@ -22,7 +22,7 @@ export function generateContentMetadata({
   return {
     title,
     description,
-    keywords: ["SF6 gas", "SF6 equipment", "SF6 technology", "SF6 best practices", ...title.split(/\s+/).filter(word => word.length > 3)],
+    keywords: ["induction heating", "induction heating power supply", "industrial induction heating equipment", ...title.split(/\s+/).filter(word => word.length > 3)],
     alternates: {
       canonical: canonicalUrl,
     },

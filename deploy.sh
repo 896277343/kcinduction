@@ -1,26 +1,61 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Deploy the checked-out commit on the VPS. This does not update DNS or WordPress.
+APP_DIR=/srv/kcinduction/repository
+RELEASE_ROOT=/srv/kcinduction/releases
+CURRENT_LINK=/srv/kcinduction/current
+ENV_FILE=/etc/kcinduction/kcinduction.env
+SERVICE=kcinduction
+
+[[ "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" == "$APP_DIR" ]] || {
+  echo "Run this script from the repository at $APP_DIR." >&2
+  exit 1
+}
+[[ -f "$ENV_FILE" && -d "$RELEASE_ROOT" ]] || {
+  echo "Missing production environment file or releases directory." >&2
+  exit 1
+}
+[[ ! -e "$CURRENT_LINK" || -L "$CURRENT_LINK" ]] || {
+  echo "$CURRENT_LINK must be a symlink." >&2
+  exit 1
+}
+
 cd "$APP_DIR"
+git -c safe.directory="$APP_DIR" diff --quiet
+git -c safe.directory="$APP_DIR" diff --cached --quiet
+SHA="$(git -c safe.directory="$APP_DIR" rev-parse --short=7 HEAD)"
 
-export DEPLOY_HOST="${DEPLOY_HOST:-root@94.249.174.172}"
-export REMOTE_ARCHIVE="${REMOTE_ARCHIVE:-/tmp/kcinduction-release.tar.gz}"
-export REMOTE_ROOT="${REMOTE_ROOT:-/www/wwwroot/kcinduction-releases}"
-export CURRENT_LINK="${CURRENT_LINK:-/www/wwwroot/kcinduction-live}"
-export REMOTE_ENV="${REMOTE_ENV:-/opt/kcinduction.env}"
-export PM2_APP="${PM2_APP:-kcinduction}"
-export APP_PORT="${APP_PORT:-3000}"
-export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=8192}"
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
 
-echo "KC Induction: build here, deploy to $DEPLOY_HOST"
-echo "Repository: $APP_DIR"
+# NODE_ENV=production is expected; TypeScript is still needed during the build.
+npm ci --include=dev --no-audit --no-fund
+npm run build
+test -f .next-local/standalone/server.js
+test -d .next-local/static
 
-# Do not discard edits or deploy a mixture of local and remote source files.
-git diff --quiet || { echo "Tracked files have uncommitted changes." >&2; exit 1; }
-git diff --cached --quiet || { echo "Staged files have uncommitted changes." >&2; exit 1; }
-git fetch origin main
-git checkout main
-git pull --ff-only origin main
+RELEASE="$RELEASE_ROOT/$SHA-$(date +%Y%m%d-%H%M%S)"
+[[ ! -e "$RELEASE" ]] || { echo "Release already exists: $RELEASE" >&2; exit 1; }
+mkdir -p "$RELEASE/.next-local"
+cp -a .next-local/standalone/. "$RELEASE/"
+cp -a .next-local/static "$RELEASE/.next-local/static"
+cp -a public "$RELEASE/public"
 
-exec bash "$APP_DIR/scripts/build-and-deploy.sh"
+PREVIOUS="$(readlink -f "$CURRENT_LINK" || true)"
+ln -sfnT "$RELEASE" "$CURRENT_LINK"
+systemctl restart "$SERVICE" || true
+sleep 2
+if ! systemctl is-active --quiet "$SERVICE"; then
+  if [[ -n "$PREVIOUS" && -d "$PREVIOUS" ]]; then
+    ln -sfnT "$PREVIOUS" "$CURRENT_LINK"
+    systemctl restart "$SERVICE" || true
+  fi
+  echo "Service failed to restart; previous release restored when available." >&2
+  exit 1
+fi
+
+systemctl --no-pager --full status "$SERVICE"
+echo "Active release: $(readlink -f "$CURRENT_LINK")"
