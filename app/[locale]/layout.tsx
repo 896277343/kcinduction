@@ -6,7 +6,9 @@ import "../globals.css";
 
 import { Nav } from "@/components/layout/nav";
 import { Footer } from "@/components/layout/footer";
+import { ContactClickTracking } from "@/components/analytics/contact-click-tracking";
 import { I18nProvider } from "@/components/i18n/provider";
+import { GOOGLE_ADS_ID } from "@/lib/analytics/google-ads";
 import { getPublishedLocales, isLocale } from "@/lib/i18n/config";
 import { messages } from "@/lib/i18n/messages";
 import sourceCatalog from "@/messages/source.json";
@@ -74,8 +76,17 @@ export default async function RootLayout({
   const availableLocales = getPublishedLocales();
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
-      <head />
+      <head>
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`} strategy="beforeInteractive" />
+        <Script id="google-ads-gtag" strategy="beforeInteractive">{`
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function(){ window.dataLayer.push(arguments); };
+          window.gtag('js', new Date());
+          window.gtag('config', '${GOOGLE_ADS_ID}');
+        `}</Script>
+      </head>
       <body className="min-h-screen font-sans antialiased">
+        <ContactClickTracking />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-slate-900 focus:shadow-lg"

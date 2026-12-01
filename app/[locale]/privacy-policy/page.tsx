@@ -1,14 +1,23 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
 
 import { T, TV } from "@/components/i18n/text";
 import type { Metadata } from "next";
 import Link from "@/components/i18n/link";
 import { siteConfig } from "@/site.config";
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: "Privacy Policy",
   description: "How KC Induction handles information submitted through this website's project inquiry form.",
   alternates: { canonical: `${siteConfig.site_domain}/privacy-policy` },
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/privacy-policy");
+}
 
 export default function PrivacyPolicyPage() {
   return (

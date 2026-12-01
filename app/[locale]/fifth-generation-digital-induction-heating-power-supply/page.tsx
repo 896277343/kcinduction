@@ -1,3 +1,6 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
 
 import { T, TV } from "@/components/i18n/text";
 import type { Metadata } from "next";
@@ -7,7 +10,7 @@ import Script from "next/script";
 import { ArrowRight, Check, Eye, Gauge, History, Settings2, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/site.config";
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: "5th Generation Digital Induction Heating Power Supply",
   description: "KC fifth-generation digital induction heating power supplies are now in series production, with self-developed digital control and real-time power and energy tracking.",
   alternates: { canonical: `${siteConfig.site_domain}/fifth-generation-digital-induction-heating-power-supply` },
@@ -28,6 +31,12 @@ const changes = [
   [History, "Every cycle can be reviewed", "Recorded operating data helps compare batches, investigate faults and improve the energy used for each part."],
 ];
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/fifth-generation-digital-induction-heating-power-supply");
+}
+
 export default function FifthGenerationPage() {
   const schema = {
     "@context": "https://schema.org",
@@ -35,7 +44,7 @@ export default function FifthGenerationPage() {
     name: "KC 5th Generation Digital Induction Heating Power Supply",
     brand: { "@type": "Brand", name: "KC Induction" },
     manufacturer: { "@type": "Organization", name: siteConfig.brand.legalName },
-    description: metadata.description,
+    description: pageMetadata.description,
     url: `${siteConfig.site_domain}/fifth-generation-digital-induction-heating-power-supply`,
   };
 
@@ -66,7 +75,7 @@ export default function FifthGenerationPage() {
       <section className="bg-[#f3f1ea] py-24 text-slate-950">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <div className="max-w-3xl"><p className="section-kicker"><T id="fa9f33ebbe3572d1" /></p><h2 className="section-title mt-4"><T id="b1cc3fbed4565dc6" /></h2><p className="mt-6 text-lg leading-8 text-slate-600"><T id="888327a30bb9140c" /></p></div>
-          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-2">{changes.map(([Icon,title,copy]) => { const Component = Icon as typeof Gauge; return <article key={title as string} className="bg-white p-7 sm:p-9"><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-950 text-orange-400"><Component className="h-6 w-6" /></div><h3 className="mt-6 text-2xl font-semibold">{title as string}</h3><p className="mt-3 leading-7 text-slate-600">{copy as string}</p></article>; })}</div>
+          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-2">{changes.map(([Icon,title,copy]) => { const Component = Icon as typeof Gauge; return <article key={title as string} className="bg-white p-7 sm:p-9"><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-950 text-orange-400"><Component className="h-6 w-6" /></div><h3 className="mt-6 text-2xl font-semibold"><TV>{title as string}</TV></h3><p className="mt-3 leading-7 text-slate-600"><TV>{copy as string}</TV></p></article>; })}</div>
         </div>
       </section>
 

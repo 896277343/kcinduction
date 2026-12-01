@@ -1,3 +1,7 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { createProductMetadata } from "../product-metadata";
 import ProductContent from "./product-content";
 
@@ -8,7 +12,7 @@ const product = {
   shortDescription: "Professional SF6 gas leak detector with infrared principle, ppm precision, and 10-year sensor life.",
 };
 
-export const metadata = createProductMetadata({
+const pageMetadata: Metadata = createProductMetadata({
   slug: "sf6-leak-detector",
   name: product.name,
   model: product.model,
@@ -27,6 +31,12 @@ export const metadata = createProductMetadata({
     "SF6 ppm detector",
   ],
 });
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/products/sf6-leak-detector");
+}
 
 export default function ProductPage() {
   return <ProductContent />;

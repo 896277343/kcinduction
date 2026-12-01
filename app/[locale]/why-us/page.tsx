@@ -1,3 +1,6 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
 
 import { T, TV } from "@/components/i18n/text";
 import Image from "next/image";
@@ -5,7 +8,7 @@ import Link from "@/components/i18n/link";
 import type { Metadata } from "next";
 import { ArrowRight, Check, CircuitBoard, Code2, Factory, Gauge, Handshake, Settings2, ShieldCheck, Wrench } from "lucide-react";
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: "Why Choose KC Induction | Digital Induction Heating Manufacturer",
   description: "Meet the manufacturer behind KC Induction: self-developed digital power supplies and software, in-house engineering, OEM and ODM capability, manufacturing and global application support.",
 };
@@ -31,6 +34,12 @@ const partners = [
   { name: "SINOTRUK", image: "/images/kc/why-us/partners/sinotruck.webp" },
   { name: "Chinese Academy of Sciences", image: "/images/kc/why-us/partners/zhongke.webp" },
 ];
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/why-us");
+}
 
 export default function WhyUsPage() {
   return (

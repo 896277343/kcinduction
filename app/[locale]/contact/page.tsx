@@ -1,3 +1,6 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
 
 import { T, TV } from "@/components/i18n/text";
 import type { Metadata } from "next";
@@ -6,7 +9,7 @@ import Script from "next/script";
 import { Check, Clock, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { siteConfig } from "@/site.config";
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: "Contact KC Induction | Discuss Your Heating Project",
   description: "Contact KC Induction with your material, part dimensions, target temperature and cycle time for an application-specific induction heating recommendation.",
   alternates: { canonical: `${siteConfig.site_domain}/contact` },
@@ -27,6 +30,12 @@ const productCategories = [
 ];
 
 const fieldClass = "mt-2 min-h-12 w-full rounded-lg border border-slate-300 bg-white px-4 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/contact");
+}
 
 export default async function ContactPage({ searchParams }: { searchParams?: Promise<{ message?: string; product?: string; source?: string }> }) {
   const resolvedSearchParams = await searchParams;

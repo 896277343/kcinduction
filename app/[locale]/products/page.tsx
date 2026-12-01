@@ -1,3 +1,6 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
 
 import { T, TV } from "@/components/i18n/text";
 import Image from "next/image";
@@ -7,7 +10,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Box, Check, CircuitBoard, Gauge, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { siteConfig } from "@/site.config";
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: "Digital Induction Heating Power Supplies | 0.1–1000 kHz",
   description: "Explore KC Induction digital power supplies from 0.1 to 1000 kHz, with standard catalog models and engineered industrial systems up to 2000 kW.",
   keywords: ["induction heating power supply", "portable induction heater", "medium frequency induction heater", "high frequency induction heater", "digital induction heating machine"],
@@ -27,6 +30,12 @@ const cabinetLevels = [
   { label: "Double-door", power: "Typically 150–300 kW", doors: "Two cabinet bays", use: "Higher-output heat treatment, forging and line integration", image: "/images/kc/products/cabinet-lineup.webp" },
   { label: "Three-door", power: "Typically 400–1500 kW; custom to 2000 kW", doors: "Multi-bay platform", use: "Heavy-duty continuous lines, large parts and high-throughput processes", image: "/images/kc/products/factory-testing.webp" },
 ];
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/products");
+}
 
 export default function ProductsPage() {
   return (

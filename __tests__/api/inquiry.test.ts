@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "@/app/api/inquiry/route";
+import { INQUIRY_CONVERSION_COOKIE } from "@/lib/analytics/google-ads";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -35,6 +36,7 @@ describe("inquiry submission", () => {
 
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toContain("https://www.kc-induction.com/inquiry/success?status=success");
+    expect(response.cookies.get(INQUIRY_CONVERSION_COOKIE)?.value).toBeTruthy();
     const init = fetchMock.mock.calls[0][1] as RequestInit;
     expect(new Headers(init.headers).get("X-Requested-With")).toBe("XMLHttpRequest");
     expect(new Headers(init.headers).get("User-Agent")).toBe("Test Browser");
@@ -52,6 +54,7 @@ describe("inquiry submission", () => {
     const response = await POST(inquiryRequest());
 
     expect(response.headers.get("location")).toContain("https://www.kc-induction.com/inquiry/success?status=error");
+    expect(response.cookies.get(INQUIRY_CONVERSION_COOKIE)).toBeUndefined();
   });
 
   it("passes the content-length rejection back to the visitor", async () => {
@@ -79,6 +82,7 @@ describe("inquiry submission", () => {
 
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toContain("reason=invalid_input");
+    expect(response.cookies.get(INQUIRY_CONVERSION_COOKIE)).toBeUndefined();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

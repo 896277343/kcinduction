@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isIP } from "node:net";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { INQUIRY_CONVERSION_COOKIE } from "@/lib/analytics/google-ads";
 import { siteConfig } from "@/site.config";
 
 const INQUIRY_ENDPOINT = process.env.INQUIRY_ENDPOINT_URL || "https://inquiry.sf6sf6.com/updata_ppc.php";
@@ -107,7 +109,15 @@ export async function POST(request: NextRequest) {
     redirectUrl.searchParams.set("status", "success");
     if (productName) redirectUrl.searchParams.set("product", productName);
     if (productSlug) redirectUrl.searchParams.set("product_slug", productSlug);
-    return NextResponse.redirect(redirectUrl, { status: 303 });
+    const redirect = NextResponse.redirect(redirectUrl, { status: 303 });
+    redirect.cookies.set(INQUIRY_CONVERSION_COOKIE, randomUUID(), {
+      httpOnly: true,
+      secure: redirectUrl.protocol === "https:",
+      sameSite: "lax",
+      maxAge: 300,
+      path: "/",
+    });
+    return redirect;
   } catch (error) {
     console.error("Inquiry submission failed:", error);
     const redirectUrl = new URL(failurePath, siteConfig.site_domain);

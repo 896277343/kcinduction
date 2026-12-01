@@ -178,6 +178,7 @@
   "8676bbad7a776917": "The inquiry system does not accept links in project details. Please remove the link and submit again.",
   "fd5cb6206686184c": "If you provide a name, it must contain 2–30 characters. You may also leave it blank.",
   "63cdbf0ebd1d2d8e": "Needs Attention",
+  "49f19beeecf442ef": "Received",
   "3b352b0757685f1d": "Thank you for your inquiry",
   "4f0e2e95661b85b2": "We could not send your inquiry",
   "78baa3ead3e1fc21": "Your request has been submitted successfully. Our team will review it and get back to you soon.",
@@ -524,6 +525,7 @@
   "1935f94cfa335874": "digital induction heating machine",
   "e5ed0716cd38d962": "To 2000 kW engineered",
   "b17730a75b9c3c02": "Medium Frequency",
+  "e41a389120b1a42e": "Ultra High Frequency",
   "af65149b89e0523b": "Deep penetration for large sections, through-heating, forging, melting and heavy heat-treatment processes.",
   "31dfde1f2e6bc7b1": "from-sky-500 to-cyan-300",
   "7b2e0348bd283a62": "30–300 kW catalog",
@@ -1458,5 +1460,6 @@
   "5c7c88b64af2c397": "Building 21, Liandong International Enterprise Port, Zhengzhou, Henan, China",
   "a916d5e38d9791c5": "Monday - Friday: 9:00 AM - 6:00 PM",
   "6176bbc0e2a43df2": "Mon-Fri: 9:00-18:00",
-  "e7a69836a68e62ff": "Application-led induction heating systems for heat treatment, brazing, forging, melting and automated production lines."
+  "e7a69836a68e62ff": "Application-led induction heating systems for heat treatment, brazing, forging, melting and automated production lines.",
+  "a31a424f96ae24ef": "Please provide a valid email address and project details (5–2000 characters), then submit again."
 }

@@ -1,3 +1,6 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
 
 import { T, TV } from "@/components/i18n/text";
 // Next.js Imports
@@ -11,7 +14,7 @@ import { siteConfig } from "@/site.config";
 import { ChevronRight, CheckCircle, MapPin, Phone, Mail, Clock } from "lucide-react";
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: `About ${siteConfig.brand.legalName} | SF6 Gas Equipment Manufacturer`,
   description: "With 25 years of experience in SF6 gas equipment manufacturing, we are experts in sulfur hexafluoride gas solutions. Learn more about our company, mission, and values.",
   keywords: [`about ${siteConfig.brand.legalName}`, "SF6 gas manufacturer", "SF6 gas experts", "company mission", "company values", "SF6 gas solutions"],
@@ -36,6 +39,12 @@ export const metadata: Metadata = {
     images: ["/twitter-image.jpeg"],
   },
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/about");
+}
 
 export default function AboutPage() {
   return (

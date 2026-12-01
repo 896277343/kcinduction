@@ -1,7 +1,11 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { createProductMetadata } from "../product-metadata";
 import ProductContent from "./product-content";
 
-export const metadata = createProductMetadata({
+const pageMetadata: Metadata = createProductMetadata({
   slug: "mobile-sf6-vacuum-pump-unit",
   name: "Mobile SF6 Vacuum Pump Unit",
   model: "SF6-VP-4000",
@@ -26,5 +30,11 @@ export const metadata = createProductMetadata({
 const ProductPage = () => {
   return <ProductContent />;
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/products/mobile-sf6-vacuum-pump-unit");
+}
 
 export default ProductPage;

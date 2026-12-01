@@ -1,7 +1,11 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { createProductMetadata } from "../product-metadata";
 import ProductContent from "./product-content";
 
-export const metadata = createProductMetadata({
+const pageMetadata: Metadata = createProductMetadata({
   slug: "sf6-gas-filling-kit",
   name: "SF6 Gas Filling Kit",
   model: "SF6-FK-3500",
@@ -26,5 +30,11 @@ export const metadata = createProductMetadata({
 const ProductPage = () => {
   return <ProductContent />;
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/products/sf6-gas-filling-kit");
+}
 
 export default ProductPage;

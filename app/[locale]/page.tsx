@@ -1,3 +1,6 @@
+import { localizePageMetadata } from "@/lib/i18n/metadata";
+import { isLocale } from "@/lib/i18n/config";
+import { notFound } from "next/navigation";
 
 import { T, TV } from "@/components/i18n/text";
 import Image from "next/image";
@@ -7,7 +10,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Check, ChevronRight, CircuitBoard, Factory, Flame, Gauge, Layers3, ShieldCheck, Sparkles, Target, Zap } from "lucide-react";
 import { siteConfig } from "@/site.config";
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: "Industrial Induction Heating Equipment Manufacturer | Up to 2000 kW",
   description: "Engineered induction heating solutions for brazing, hardening, forging, melting and production-line integration. Frequency and power matched to your part and process.",
   alternates: { canonical: siteConfig.site_domain },
@@ -28,6 +31,12 @@ const frequencyBands = [
 ];
 
 const industries = ["Automotive & EV", "Aerospace", "Rail & Transportation", "Oil & Gas", "Steel & Foundry", "Tool & Hardware", "Electrical & Electronics", "HVAC & Refrigeration", "Renewable Energy", "Medical Devices"];
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return localizePageMetadata(pageMetadata, locale, "/");
+}
 
 export default function Home() {
   return (
@@ -93,7 +102,7 @@ export default function Home() {
               [ShieldCheck, "Improve safety", "Remove open flames and reduce unnecessary hot zones around operators."],
               [Target, "Increase precision", "Control where heat goes, how quickly it rises and when the cycle stops."],
               [Layers3, "Repeat every cycle", "Store digital parameters and reproduce the same heating profile."],
-            ].map(([Icon, title, copy]) => { const Component = Icon as typeof Zap; return <div key={title as string} className="rounded-xl border border-slate-200 p-6"><div className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-950 text-orange-400"><Component className="h-5 w-5" /></div><h3 className="mt-5 text-lg font-semibold">{title as string}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{copy as string}</p></div>; })}
+            ].map(([Icon, title, copy]) => { const Component = Icon as typeof Zap; return <div key={title as string} className="rounded-xl border border-slate-200 p-6"><div className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-950 text-orange-400"><Component className="h-5 w-5" /></div><h3 className="mt-5 text-lg font-semibold"><TV>{title as string}</TV></h3><p className="mt-2 text-sm leading-6 text-slate-600"><TV>{copy as string}</TV></p></div>; })}
           </div>
         </div>
       </section>
@@ -169,7 +178,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:px-10">
           <div className="relative min-h-[520px] overflow-hidden rounded-2xl"><Image src="/images/kc/factory.jpg" alt="KC Induction manufacturing and engineering facility" fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" /><div className="absolute bottom-5 left-5 right-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/25 shadow-2xl backdrop-blur-md"><div className="bg-slate-950/85 p-5 text-white"><div className="text-2xl font-semibold"><T id="fed74d8468c4bd63" /></div><div className="mt-1 text-xs text-slate-300"><T id="ad4ef568c26df456" /></div></div><div className="bg-orange-500/90 p-5 text-slate-950"><div className="text-2xl font-semibold"><T id="f59c006ecd514601" /></div><div className="mt-1 text-xs"><T id="6c79d0a5a310d301" /></div></div></div></div>
           <div><p className="section-kicker"><T id="f21fae3a046cbc8c" /></p><h2 className="section-title mt-4"><T id="df7560909f27c63d" /></h2><p className="mt-6 text-lg leading-8 text-slate-600"><T id="a1aadad5cc17693a" /></p>
-            <div className="mt-9 grid gap-6 sm:grid-cols-2">{[[CircuitBoard, "5th-gen digital control", "Self-developed control, live status and energy tracking."], [Target, "Application engineering", "Frequency, power and coil matched to the workpiece."], [Layers3, "Custom induction coils", "Field geometry designed for even, repeatable heating."], [Factory, "Line integration", "Cooling, handling, robotics, conveyors and PLC control."], [ShieldCheck, "Built-in protection", "Hardware and software safeguards for demanding production."], [Gauge, "Process feedback", "Temperature and energy data for tighter process control."]].map(([Icon, title, copy]) => { const Component = Icon as typeof Zap; return <div key={title as string} className="flex gap-4"><div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-orange-600"><Component className="h-5 w-5" /></div><div><h3 className="font-semibold">{title as string}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{copy as string}</p></div></div>; })}</div>
+            <div className="mt-9 grid gap-6 sm:grid-cols-2">{[[CircuitBoard, "5th-gen digital control", "Self-developed control, live status and energy tracking."], [Target, "Application engineering", "Frequency, power and coil matched to the workpiece."], [Layers3, "Custom induction coils", "Field geometry designed for even, repeatable heating."], [Factory, "Line integration", "Cooling, handling, robotics, conveyors and PLC control."], [ShieldCheck, "Built-in protection", "Hardware and software safeguards for demanding production."], [Gauge, "Process feedback", "Temperature and energy data for tighter process control."]].map(([Icon, title, copy]) => { const Component = Icon as typeof Zap; return <div key={title as string} className="flex gap-4"><div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-orange-600"><Component className="h-5 w-5" /></div><div><h3 className="font-semibold"><TV>{title as string}</TV></h3><p className="mt-1 text-sm leading-6 text-slate-600"><TV>{copy as string}</TV></p></div></div>; })}</div>
           </div>
         </div>
       </section>

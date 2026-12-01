@@ -1,7 +1,7 @@
 
 import { T, TV } from "@/components/i18n/text";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import Script from "next/script";
 import { ArrowRight, Check, CircuitBoard, Factory, Gauge, ShieldCheck, Target, Zap } from "lucide-react";
 import type { SolutionPage } from "@/lib/solution-pages";
@@ -70,7 +70,7 @@ export function SolutionLanding({ page }: { page: SolutionPage }) {
       <section className="bg-[#091521] py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <div className="grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
-            <div><div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-2 text-xs font-bold tracking-[.16em] text-cyan-300"><CircuitBoard className="h-4 w-4" /><T id="5be62f7ce7bae8db" /></div><h2 className="section-title mt-6 text-white"><T id="fc1f651af014a496" /></h2><p className="mt-6 text-lg leading-8 text-slate-300"><T id="0dec16ed2110a79e" /></p><div className="mt-8 grid gap-3 sm:grid-cols-2">{[[Gauge,"Power & energy tracking"],[Target,"Digital recipe control"],[ShieldCheck,"Fault protection"],[Factory,"OEM / ODM integration"]].map(([Icon,label]) => { const C = Icon as typeof Gauge; return <div key={label as string} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.04] p-4 text-sm font-semibold"><C className="h-5 w-5 text-orange-300" />{label as string}</div>; })}</div></div>
+            <div><div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-2 text-xs font-bold tracking-[.16em] text-cyan-300"><CircuitBoard className="h-4 w-4" /><T id="5be62f7ce7bae8db" /></div><h2 className="section-title mt-6 text-white"><T id="fc1f651af014a496" /></h2><p className="mt-6 text-lg leading-8 text-slate-300"><T id="0dec16ed2110a79e" /></p><div className="mt-8 grid gap-3 sm:grid-cols-2">{[[Gauge,"Power & energy tracking"],[Target,"Digital recipe control"],[ShieldCheck,"Fault protection"],[Factory,"OEM / ODM integration"]].map(([Icon,label]) => { const C = Icon as typeof Gauge; return <div key={label as string} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.04] p-4 text-sm font-semibold"><C className="h-5 w-5 text-orange-300" /><TV>{label as string}</TV></div>; })}</div></div>
             <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950 p-3 shadow-2xl"><Image src="/images/kc/energy-monitoring.webp" alt="KC induction heating power and energy monitoring interface" width={1024} height={796} className="h-auto w-full rounded-xl" /><div className="flex flex-wrap items-center justify-between gap-3 px-3 pb-2 pt-5"><span className="font-semibold"><T id="4480ebec2c947524" /></span><span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300"><T id="c5636e7a258df141" /></span></div></div>
           </div>
         </div>
