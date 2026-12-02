@@ -9,7 +9,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Check, CircuitBoard, Code2, Factory, Gauge, Handshake, Settings2, ShieldCheck, Wrench } from "lucide-react";
 
 const pageMetadata: Metadata = {
-  title: "Why Choose KC Induction | Digital Induction Heating Manufacturer",
+  title: "Why Choose KC Induction | Our Engineering & Factory",
   description: "Meet the manufacturer behind KC Induction: self-developed digital power supplies and software, in-house engineering, OEM and ODM capability, manufacturing and global application support.",
 };
 

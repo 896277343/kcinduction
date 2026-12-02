@@ -40,10 +40,16 @@ export async function translateCatalog(catalog: Record<string, string>, locale: 
   if (locale === defaultLocale) return catalog;
   const entries = Object.entries(catalog);
   const translated: Record<string, string> = {};
-  for (let offset = 0; offset < entries.length; offset += 50) {
-    const batch = entries.slice(offset, offset + 50);
-    const results = await translateStrings(batch.map(([, value]) => value), locale);
-    batch.forEach(([key, source], index) => { translated[key] = results[index] || source; });
+  const batches = Array.from({ length: Math.ceil(entries.length / 50) }, (_, index) => entries.slice(index * 50, (index + 1) * 50));
+  // Keep at most four requests in flight to avoid a long serial cold-cache wait
+  // without overwhelming the WordPress translation API.
+  for (let offset = 0; offset < batches.length; offset += 4) {
+    const results = await Promise.all(batches.slice(offset, offset + 4).map((batch) =>
+      translateStrings(batch.map(([, value]) => value), locale),
+    ));
+    results.forEach((values, batchIndex) => {
+      batches[offset + batchIndex].forEach(([key, source], index) => { translated[key] = values[index] || source; });
+    });
   }
   return translated;
 }

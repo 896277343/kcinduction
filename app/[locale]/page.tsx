@@ -11,7 +11,7 @@ import { ArrowRight, Check, ChevronRight, CircuitBoard, Factory, Flame, Gauge, L
 import { siteConfig } from "@/site.config";
 
 const pageMetadata: Metadata = {
-  title: "Industrial Induction Heating Equipment Manufacturer | Up to 2000 kW",
+  title: "Induction Heating Equipment up to 2000 kW | KC Induction",
   description: "Engineered induction heating solutions for brazing, hardening, forging, melting and production-line integration. Frequency and power matched to your part and process.",
   alternates: { canonical: siteConfig.site_domain },
 };

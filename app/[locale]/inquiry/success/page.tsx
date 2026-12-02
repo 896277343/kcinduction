@@ -12,6 +12,8 @@ import { cookies } from "next/headers";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/site.config";
 
+export const dynamic = "force-dynamic";
+
 type SuccessPageProps = {
   searchParams?: Promise<{
     product?: string | string[];

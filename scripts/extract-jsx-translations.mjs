@@ -21,15 +21,15 @@ const catalogPath = path.join(root, "messages", "source.json");
 const previousCatalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
 const catalog = {};
 
-function walk(directory, files = []) {
+function walk(directory, files = [], includeExcluded = false) {
   if (fs.statSync(directory).isFile()) {
     if (/\.tsx?$/.test(directory)) files.push(directory);
     return files;
   }
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const fullPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) walk(fullPath, files);
-    else if (/\.tsx?$/.test(entry.name) && entry.name !== "layout.tsx" && !excluded.some((part) => fullPath.includes(part))) files.push(fullPath);
+    if (entry.isDirectory()) walk(fullPath, files, includeExcluded);
+    else if (/\.tsx?$/.test(entry.name) && (includeExcluded || (entry.name !== "layout.tsx" && !excluded.some((part) => fullPath.includes(part))))) files.push(fullPath);
   }
   return files;
 }
@@ -115,5 +115,28 @@ for (const file of scanRoots.flatMap((directory) => walk(directory))) {
   changedFiles++;
 }
 
+// Keep IDs used by components excluded from extraction (for example the nav).
+for (const rootPath of [path.join(root, "app"), path.join(root, "components")]) {
+  for (const file of walk(rootPath, [], true)) {
+    const contents = fs.readFileSync(file, "utf8");
+    for (const match of contents.matchAll(/<T\s+id="([a-f0-9]{16})"\s*\/>/g)) {
+      if (!catalog[match[1]] && previousCatalog[match[1]]) catalog[match[1]] = previousCatalog[match[1]];
+    }
+  }
+}
+
 fs.writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`);
+// TV resolves dynamic string values on the client. Ship only source strings
+// that still occur as literals in application code, not the entire catalog.
+const clientLiterals = new Set();
+for (const file of scanRoots.flatMap((directory) => walk(directory))) {
+  const ast = ts.createSourceFile(file, fs.readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  function collect(node) {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) clientLiterals.add(node.text);
+    ts.forEachChild(node, collect);
+  }
+  collect(ast);
+}
+const clientCatalog = Object.fromEntries(Object.entries(catalog).filter(([, value]) => clientLiterals.has(value)));
+fs.writeFileSync(path.join(root, "messages", "client-source.json"), `${JSON.stringify(clientCatalog, null, 2)}\n`);
 console.log(`Extracted ${extracted} visible strings from ${changedFiles} files (${Object.keys(catalog).length} unique).`);

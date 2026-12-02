@@ -11,7 +11,7 @@ import { siteConfig } from "@/site.config";
 export function PowerSupplyLanding({ page }: { page: PowerSupplyPage }) {
   const contactHref = `/contact?product=${encodeURIComponent("Digital induction heating power supply")}&source=${encodeURIComponent(`/${page.slug}`)}`;
   return <main className="bg-[#07111b] text-white">
-    <Script id={`${page.band.toLowerCase()}-power-supply-schema`} type="application/ld+json">{JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: page.name, brand: { "@type": "Brand", name: "KC Induction" }, manufacturer: { "@type": "Organization", name: siteConfig.brand.legalName }, description: `${page.range} digital induction heating power supplies for ${<TV>{page.applications}</TV>}.`, url: `${siteConfig.site_domain}/${page.slug}` })}</Script>
+    <Script id={`${page.band.toLowerCase()}-power-supply-schema`} type="application/ld+json">{JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: page.name, brand: { "@type": "Brand", name: "KC Induction" }, manufacturer: { "@type": "Organization", name: siteConfig.brand.legalName }, description: `${page.range} digital induction heating power supplies for ${page.applications}.`, url: `${siteConfig.site_domain}/${page.slug}` })}</Script>
 
     <section className="relative isolate overflow-hidden border-b border-white/10 bg-[#07111b] py-14 sm:py-18">
       <div className="absolute -left-40 top-10 h-96 w-96 rounded-full bg-orange-500/10 blur-3xl" />

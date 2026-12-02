@@ -19,16 +19,14 @@ import { siteConfig } from "@/site.config";
 
 import type { Metadata } from "next";
 
-// Always revalidate page HTML at the server. Versioned Next.js assets and
-// public images keep their own long-lived cache headers, but customers should
-// never be left on an old landing-page document after a deployment.
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// Keep translated page HTML fresh while allowing Next.js to reuse it briefly.
+// A new release has its own cache, and the WordPress webhook handles updates.
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: {
     default: siteConfig.site_name,
-    template: "%s | " + siteConfig.site_name,
+    template: "%s",
   },
   description: siteConfig.site_description,
   keywords: ["digital induction heating power supply", "induction heating energy monitoring", "induction heating", "induction heating machine", "induction heating solutions", "induction brazing", "induction hardening", "induction forging"],
@@ -60,7 +58,9 @@ export const viewport = {
 };
 
 export function generateStaticParams() {
-  return getPublishedLocales().map((locale) => ({ locale }));
+  // Generate each locale on its first request. Translation calls should not
+  // make a production build wait for every published language.
+  return [];
 }
 
 export default async function RootLayout({

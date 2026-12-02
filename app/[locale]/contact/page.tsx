@@ -1,5 +1,5 @@
 import { localizePageMetadata } from "@/lib/i18n/metadata";
-import { isLocale } from "@/lib/i18n/config";
+import { isLocale, localizePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 
 import { T, TV } from "@/components/i18n/text";
@@ -8,6 +8,8 @@ import Link from "@/components/i18n/link";
 import Script from "next/script";
 import { Check, Clock, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { siteConfig } from "@/site.config";
+
+export const dynamic = "force-dynamic";
 
 const pageMetadata: Metadata = {
   title: "Contact KC Induction | Discuss Your Heating Project",
@@ -37,7 +39,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return localizePageMetadata(pageMetadata, locale, "/contact");
 }
 
-export default async function ContactPage({ searchParams }: { searchParams?: Promise<{ message?: string; product?: string; source?: string }> }) {
+export default async function ContactPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams?: Promise<{ message?: string; product?: string; source?: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   const resolvedSearchParams = await searchParams;
   const message = resolvedSearchParams?.message ?? "";
   const requestedProduct = resolvedSearchParams?.product ?? "";
@@ -60,8 +64,8 @@ export default async function ContactPage({ searchParams }: { searchParams?: Pro
             <input type="hidden" name="from_company" value={siteConfig.brand.legalName} />
             <input type="hidden" name="referer" value={`${siteConfig.site_domain}${inquirySource.startsWith("/") ? inquirySource : "/contact"}`} />
             <input type="hidden" name="landing_page" value={inquirySource} />
-            <input type="hidden" name="success_path" value="/inquiry/success" />
-            <input type="hidden" name="failure_path" value="/inquiry/success" />
+            <input type="hidden" name="success_path" value={localizePath("/inquiry/success", locale)} />
+            <input type="hidden" name="failure_path" value={localizePath("/inquiry/success", locale)} />
 
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="text-sm font-semibold text-slate-700"><T id="2c6b2e253c01fb2e" /> <span className="font-normal text-slate-500"><T id="0059798b7f7023e4" /></span><input type="text" name="name" minLength={2} maxLength={30} autoComplete="name" className={fieldClass} placeholder="Your name" /></label>

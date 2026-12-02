@@ -7,7 +7,7 @@ import { powerSupplyPages } from "@/lib/power-supply-pages";
 import { siteConfig } from "@/site.config";
 
 const page = powerSupplyPages["medium-frequency-induction-power-supply"];
-const pageMetadata: Metadata = { title: "Medium Frequency Induction Heating Power Supply | MF IGBT", description: "0.1–10 kHz medium frequency induction heating power supplies for billet heating, forging, melting and through heating. Compare 300–1500 kW catalog models.", keywords: ["medium frequency induction power supply", "medium frequency inverter power supply", "IGBT induction heating power supply", "induction heating generator", "induction forging power supply"], alternates: { canonical: `${siteConfig.site_domain}/${page.slug}` } };
+const pageMetadata: Metadata = { title: "Medium Frequency Induction Power Supply | 0.1–10 kHz", description: "0.1–10 kHz medium frequency induction heating power supplies for billet heating, forging, melting and through heating. Compare 300–1500 kW catalog models.", keywords: ["medium frequency induction power supply", "medium frequency inverter power supply", "IGBT induction heating power supply", "induction heating generator", "induction forging power supply"], alternates: { canonical: `${siteConfig.site_domain}/${page.slug}` } };
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

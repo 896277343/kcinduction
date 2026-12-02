@@ -20,9 +20,12 @@ export async function localizePageMetadata(source: Metadata, locale: Locale, pat
   const translations = await translateStrings(uniqueStrings, locale);
   const translated = new Map(uniqueStrings.map((value, index) => [value, translations[index]]));
   const text = (value: unknown) => typeof value === "string" ? translated.get(value) ?? value : value;
+  const socialTitle = typeof source.title === "string" ? text(source.title) : undefined;
+  const socialDescription = text(source.description);
 
   return {
     ...source,
+    metadataBase: new URL(siteConfig.site_domain),
     title: text(source.title) as Metadata["title"],
     description: text(source.description) as Metadata["description"],
     alternates: {
@@ -33,20 +36,21 @@ export async function localizePageMetadata(source: Metadata, locale: Locale, pat
         "x-default": urlFor("en"),
       },
     },
-    ...(source.openGraph && {
-      openGraph: {
-        ...source.openGraph,
-        title: text(source.openGraph.title),
-        description: text(source.openGraph.description),
-        url: canonical,
-      } as Metadata["openGraph"],
-    }),
-    ...(source.twitter && {
-      twitter: {
-        ...source.twitter,
-        title: text(source.twitter.title),
-        description: text(source.twitter.description),
-      } as Metadata["twitter"],
-    }),
+    openGraph: {
+      ...source.openGraph,
+      ...(!source.openGraph && { type: "website" }),
+      title: text(source.openGraph?.title) ?? socialTitle,
+      description: text(source.openGraph?.description) ?? socialDescription,
+      siteName: siteConfig.site_name,
+      images: source.openGraph?.images ?? [{ url: "/opengraph-image.jpeg", width: 1200, height: 630, alt: siteConfig.site_name }],
+      url: canonical,
+    } as Metadata["openGraph"],
+    twitter: {
+      ...source.twitter,
+      ...(!source.twitter && { card: "summary_large_image" }),
+      title: text(source.twitter?.title) ?? socialTitle,
+      description: text(source.twitter?.description) ?? socialDescription,
+      images: source.twitter?.images ?? ["/twitter-image.jpeg"],
+    } as Metadata["twitter"],
   };
 }
