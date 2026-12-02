@@ -22,8 +22,11 @@ SERVICE=kcinduction
 }
 
 cd "$APP_DIR"
-git -c safe.directory="$APP_DIR" diff --quiet
-git -c safe.directory="$APP_DIR" diff --cached --quiet
+if ! git -c safe.directory="$APP_DIR" diff --quiet || ! git -c safe.directory="$APP_DIR" diff --cached --quiet; then
+  echo "Tracked files have uncommitted changes; preserve or resolve them before deploying:" >&2
+  git -c safe.directory="$APP_DIR" status --short >&2
+  exit 1
+fi
 SHA="$(git -c safe.directory="$APP_DIR" rev-parse --short=7 HEAD)"
 
 set -a
@@ -43,6 +46,11 @@ mkdir -p "$RELEASE/.next-local"
 cp -a .next-local/standalone/. "$RELEASE/"
 cp -a .next-local/static "$RELEASE/.next-local/static"
 cp -a public "$RELEASE/public"
+# The systemd service runs as kcinduction, not root. Only its image/data cache
+# needs write access; keep the release source and assets read-only.
+mkdir -p "$RELEASE/.next-local/cache"
+chown kcinduction:kcinduction "$RELEASE/.next-local/cache"
+chmod 750 "$RELEASE/.next-local/cache"
 
 PREVIOUS="$(readlink -f "$CURRENT_LINK" || true)"
 ln -sfnT "$RELEASE" "$CURRENT_LINK"
