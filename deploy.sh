@@ -46,11 +46,14 @@ mkdir -p "$RELEASE/.next-local"
 cp -a .next-local/standalone/. "$RELEASE/"
 cp -a .next-local/static "$RELEASE/.next-local/static"
 cp -a public "$RELEASE/public"
-# The systemd service runs as kcinduction, not root. Only its image/data cache
-# needs write access; keep the release source and assets read-only.
+# The systemd service runs as kcinduction, not root. Next.js writes image cache
+# files and ISR prerender segments alongside the built app routes. Allow writes
+# to those directories while keeping the built source files read-only.
 mkdir -p "$RELEASE/.next-local/cache"
 chown kcinduction:kcinduction "$RELEASE/.next-local/cache"
 chmod 750 "$RELEASE/.next-local/cache"
+find "$RELEASE/.next-local/server/app" -type d -exec chown kcinduction:kcinduction {} +
+find "$RELEASE/.next-local/server/app" -type d -exec chmod 750 {} +
 
 PREVIOUS="$(readlink -f "$CURRENT_LINK" || true)"
 ln -sfnT "$RELEASE" "$CURRENT_LINK"
