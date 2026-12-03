@@ -11,11 +11,6 @@ const retiredProductSlugs = new Set([
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const firstSegment = pathname.split("/")[1];
-  if (firstSegment === defaultLocale) {
-    const url = request.nextUrl.clone();
-    url.pathname = pathname.replace(/^\/en(?=\/|$)/, "") || "/";
-    return NextResponse.redirect(url, 301);
-  }
   const publicPath = isLocale(firstSegment)
     ? `/${pathname.split("/").slice(2).join("/")}`
     : pathname;
