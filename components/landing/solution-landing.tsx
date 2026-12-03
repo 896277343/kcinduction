@@ -2,7 +2,7 @@
 import { T, TV } from "@/components/i18n/text";
 import Image from "next/image";
 import Link from "@/components/i18n/link";
-import Script from "next/script";
+import { JsonLd } from "@/components/json-ld";
 import { ArrowRight, Check, CircuitBoard, Factory, Gauge, ShieldCheck, Target, Zap } from "lucide-react";
 import type { SolutionPage } from "@/lib/solution-pages";
 import { siteConfig } from "@/site.config";
@@ -30,8 +30,9 @@ export function SolutionLanding({ page }: { page: SolutionPage }) {
   };
 
   return (
-    <main className="bg-[#07111b] text-white">
-      <Script id={`${page.slug}-schema`} type="application/ld+json">{JSON.stringify(schema)}</Script>
+    <div className="bg-[#07111b] text-white">
+      <JsonLd id={`${page.slug}-schema`} data={schema} />
+      <JsonLd id={`${page.slug}-faq-schema`} data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: page.questions.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) }} />
 
       <section className="relative isolate min-h-[680px] overflow-hidden border-b border-white/10">
         <Image src={page.heroImage} alt={page.heroAlt} fill priority className="object-cover" sizes="100vw" />
@@ -85,6 +86,6 @@ export function SolutionLanding({ page }: { page: SolutionPage }) {
       </section>
 
       <section id="project" className="relative overflow-hidden py-24"><div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_50%,rgba(249,115,22,.2),transparent_34%)]" /><div className="relative mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_.85fr] lg:items-center lg:px-10"><div><p className="section-kicker"><T id="6b3c2157871ad783" /></p><h2 className="section-title mt-4 max-w-3xl text-white"><T id="d9867e8419fde35f" /></h2><p className="mt-6 max-w-2xl text-lg leading-8 text-slate-400"><T id="d8b83ed967eb63d2" /></p></div><div className="rounded-2xl border border-white/10 bg-white/[.055] p-7 shadow-2xl backdrop-blur sm:p-9"><div className="text-sm font-semibold tracking-wider text-orange-300"><T id="1140aaa227f4c830" /></div><div className="mt-6 space-y-3"><Link href={contactHref} className="flex min-h-14 items-center justify-center gap-2 rounded-md bg-orange-500 px-6 font-semibold text-slate-950 hover:bg-orange-400"><T id="faf6a8d7fdf05e53" /> <ArrowRight className="h-5 w-5" /></Link><Link href="/products" className="flex min-h-14 items-center justify-center rounded-md border border-white/15 px-6 font-semibold hover:bg-white/5"><T id="9d541bded4014607" /></Link></div><div className="mt-7 border-t border-white/10 pt-6 text-sm leading-7 text-slate-400"><span className="text-slate-500"><T id="dbd2fd893f97dd4c" /></span> {<TV>{siteConfig.contact.phone}</TV>}<br /><span className="text-slate-500"><T id="17507dcf845793fa" /></span> {<TV>{siteConfig.contact.email}</TV>}</div></div></div></section>
-    </main>
+    </div>
   );
 }

@@ -5,12 +5,15 @@ import { usePathname } from "next/navigation";
 import { Languages } from "lucide-react";
 import { localeNames, localizePath } from "@/lib/i18n/config";
 import { useI18n } from "./provider";
+import { useEffect, useRef } from "react";
 
 export function LanguageSwitcher() {
   const pathname = usePathname();
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (menuRef.current) menuRef.current.open = false; }, [pathname]);
   const { locale, availableLocales, t } = useI18n();
   if (availableLocales.length < 2) return null;
-  return <details className="relative">
+  return <details ref={menuRef} className="relative">
     <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md border border-white/20 px-2.5 text-sm marker:content-none" aria-label={t("language")}>
       <Languages className="h-4 w-4" aria-hidden="true" /><span className="hidden lg:inline">{locale.toUpperCase()}</span>
     </summary>

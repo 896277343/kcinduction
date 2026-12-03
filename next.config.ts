@@ -23,8 +23,18 @@ const imageHostnames = Array.from(
 const nextConfig: NextConfig = {
   distDir: process.env.KC_BUILD_DIR || ".next-local",
   output: "standalone",
+  poweredByHeader: false,
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
       {
         // Only ordinary, anonymous homepage documents are candidates for the
         // short Cloudflare edge-cache experiment. RSC and cookie-bearing
@@ -50,6 +60,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...[
+        "sf6-leak-detector", "sf6-room-monitor", "sf6-gas-analyzer",
+        "sf6-gas-filling-cart", "sf6-gas-filling-kit", "sf6-gas-fittings",
+        "sf6-service-carts", "sf6-regeneration-system", "mobile-sf6-vacuum-pump-unit",
+      ].map((slug) => ({ source: `/en/products/${slug}`, destination: "/products", statusCode: 301 })),
+      { source: "/en", destination: "/", statusCode: 301, missing: [{ type: "query" as const, key: "_kc_internal_locale" }] },
+      { source: "/en/:path+", destination: "/:path+", statusCode: 301, missing: [{ type: "query" as const, key: "_kc_internal_locale" }] },
       {
         source: "/:path*",
         has: [{ type: "host", value: "kc-induction.com" }],

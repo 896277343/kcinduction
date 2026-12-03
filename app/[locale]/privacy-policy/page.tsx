@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="bg-[#f3f1ea] text-slate-900">
+    <div className="bg-[#f3f1ea] text-slate-900">
       <div className="mx-auto max-w-4xl px-5 py-20 sm:px-8 sm:py-28">
         <p className="section-kicker"><T id="9b6dce14f65d9ffe" /></p>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl"><T id="506ff394621596dd" /></h1>
@@ -38,6 +38,6 @@ export default function PrivacyPolicyPage() {
 
         <Link href="/contact" className="mt-12 inline-flex min-h-12 items-center rounded-md bg-orange-500 px-6 font-semibold text-slate-950 hover:bg-orange-400"><T id="89be4d58a9cc498a" /></Link>
       </div>
-    </main>
+    </div>
   );
 }

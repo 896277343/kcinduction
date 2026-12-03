@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default function AboutPage() {
-  return <main className="bg-[#07111b] text-white">
+  return <div className="bg-[#07111b] text-white">
     <section className="border-b border-white/10 py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <p className="text-sm font-semibold uppercase tracking-[.18em] text-orange-300"><T id="1a9014f6ea6a29a8" /></p>
@@ -40,5 +40,5 @@ export default function AboutPage() {
         <p className="mt-8 text-sm text-slate-400">{<TV>{siteConfig.brand.legalName}</TV>} · {<TV>{siteConfig.contact.address}</TV>}</p>
       </div>
     </section>
-  </main>;
+  </div>;
 }

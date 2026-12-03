@@ -6,7 +6,7 @@ import { T, TV } from "@/components/i18n/text";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "@/components/i18n/link";
-import Script from "next/script";
+import { JsonLd } from "@/components/json-ld";
 import { ArrowRight, Check, Eye, Gauge, History, Settings2, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/site.config";
 
@@ -49,8 +49,8 @@ export default function FifthGenerationPage() {
   };
 
   return (
-    <main className="bg-[#07111b] text-white">
-      <Script id="fifth-generation-schema" type="application/ld+json">{JSON.stringify(schema)}</Script>
+    <div className="bg-[#07111b] text-white">
+      <JsonLd id="fifth-generation-schema" data={schema} />
 
       <section className="border-b border-white/10">
         <div className="mx-auto grid min-h-[690px] max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[.92fr_1.08fr] lg:px-10">
@@ -94,6 +94,6 @@ export default function FifthGenerationPage() {
       </section>
 
       <section className="bg-[#f3f1ea] py-24 text-slate-950"><div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_.72fr] lg:items-center lg:px-10"><div><p className="section-kicker"><T id="785be1675c969c7f" /></p><h2 className="section-title mt-4"><T id="8c16844652607a67" /></h2><p className="mt-6 max-w-3xl text-lg leading-8 text-slate-600"><T id="48cd847d233d0f8e" /></p></div><div className="space-y-3"><Link href="/contact?product=5th-generation%20digital%20heating%20system&source=%2Ffifth-generation-digital-induction-heating-power-supply" className="flex min-h-14 items-center justify-center gap-2 rounded-md bg-orange-500 px-6 font-semibold text-slate-950 hover:bg-orange-400"><T id="faf6a8d7fdf05e53" /> <ArrowRight className="h-5 w-5" /></Link><Link href="/products" className="flex min-h-14 items-center justify-center rounded-md border border-slate-300 bg-white px-6 font-semibold hover:bg-slate-50"><T id="95c2c6d2c7665400" /></Link></div></div></section>
-    </main>
+    </div>
   );
 }

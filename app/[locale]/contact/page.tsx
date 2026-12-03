@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { T, TV } from "@/components/i18n/text";
 import type { Metadata } from "next";
 import Link from "@/components/i18n/link";
-import Script from "next/script";
+import { JsonLd } from "@/components/json-ld";
 import { Check, Clock, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { siteConfig } from "@/site.config";
 
@@ -48,8 +48,8 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   const selectedProduct = productCategories.includes(requestedProduct) ? requestedProduct : "";
   const inquirySource = (resolvedSearchParams?.source ?? "/contact").slice(0, 160);
 
-  return <main className="bg-[#07111b] text-white">
-    <Script id="contact-schema" type="application/ld+json">{JSON.stringify({ "@context": "https://schema.org", "@type": "ContactPage", name: `Contact ${siteConfig.brand.legalName}`, url: `${siteConfig.site_domain}/contact`, mainEntity: { "@type": "Organization", name: siteConfig.brand.legalName, email: siteConfig.contact.email, telephone: siteConfig.contact.phone, address: siteConfig.contact.address } })}</Script>
+  return <div className="bg-[#07111b] text-white">
+    <JsonLd id="contact-schema" data={{ "@context": "https://schema.org", "@type": "ContactPage", name: `Contact ${siteConfig.brand.legalName}`, url: `${siteConfig.site_domain}/contact`, mainEntity: { "@type": "Organization", name: siteConfig.brand.legalName, logo: new URL(siteConfig.brand.logoUrl, siteConfig.site_domain).toString(), email: siteConfig.contact.email, telephone: siteConfig.contact.phone, address: siteConfig.contact.address } }} />
 
     <section className="border-b border-white/10 py-24 sm:py-32"><div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10"><p className="section-kicker"><T id="5cbdbc0c63717223" /></p><h1 className="mt-5 max-w-5xl text-5xl font-semibold leading-[.98] tracking-[-.045em] sm:text-7xl"><T id="edf860cdf1847e82" /></h1><p className="mt-7 max-w-3xl text-lg leading-8 text-slate-300"><T id="00100f2e879e12d7" /></p></div></section>
 
@@ -95,5 +95,5 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
     </section>
 
     <section className="py-20"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-7 px-5 sm:px-8 lg:flex-row lg:items-center lg:px-10"><div><h2 className="text-3xl font-semibold"><T id="1450dbbb55605388" /></h2><p className="mt-3 text-slate-400"><T id="8342f92ddc1ca98a" /></p></div><div className="flex flex-col gap-3 sm:flex-row"><Link href="/products" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/15 px-6 font-semibold hover:bg-white/5"><T id="aca0179d9d86635a" /></Link><Link href="/fifth-generation-digital-induction-heating-power-supply" className="inline-flex min-h-12 items-center justify-center rounded-md bg-orange-500 px-6 font-semibold text-slate-950 hover:bg-orange-400"><T id="0137468cb6407a65" /></Link></div></div></section>
-  </main>;
+  </div>;
 }

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { T, TV } from "@/components/i18n/text";
 import Image from "next/image";
 import Link from "@/components/i18n/link";
-import Script from "next/script";
+import { JsonLd } from "@/components/json-ld";
 import type { Metadata } from "next";
 import { ArrowRight, Check, ChevronRight, CircuitBoard, Factory, Flame, Gauge, Layers3, ShieldCheck, Sparkles, Target, Zap } from "lucide-react";
 import { siteConfig } from "@/site.config";
@@ -41,10 +41,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default function Home() {
   return (
     <div className="overflow-hidden bg-[#07111b] text-white">
-      <Script id="organization-schema" type="application/ld+json">{JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: siteConfig.brand.legalName, url: siteConfig.site_domain, email: siteConfig.contact.email, telephone: siteConfig.contact.phone, description: siteConfig.site_description })}</Script>
+      <JsonLd id="organization-schema" data={{ "@context": "https://schema.org", "@type": "Organization", name: siteConfig.brand.legalName, url: siteConfig.site_domain, logo: new URL(siteConfig.brand.logoUrl, siteConfig.site_domain).toString(), email: siteConfig.contact.email, telephone: siteConfig.contact.phone, description: siteConfig.site_description }} />
 
       <section className="relative isolate min-h-[760px] border-b border-white/10">
-        <Image src="/images/kc/home/fifth-generation-production-banner2.webp" alt="KC fifth-generation digital induction heating machines operating in production" fill priority className="object-cover object-center" sizes="100vw" />
+        <Image src="/images/kc/home/fifth-generation-production-banner2.webp" alt="KC fifth-generation digital induction heating machines operating in production" fill priority className="scale-x-[-1] object-cover object-center" sizes="100vw" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,10,18,.96)_0%,rgba(3,10,18,.83)_45%,rgba(3,10,18,.38)_76%,rgba(3,10,18,.25)_100%)]" />
         <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:64px_64px]" />
         <div className="relative mx-auto flex min-h-[760px] max-w-7xl items-center px-5 py-24 sm:px-8 lg:px-10">
@@ -176,7 +176,7 @@ export default function Home() {
 
       <section className="bg-white py-24 text-slate-950">
         <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:px-10">
-          <div className="relative min-h-[520px] overflow-hidden rounded-2xl"><Image src="/images/kc/factory.jpg" alt="KC Induction manufacturing and engineering facility" fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" /><div className="absolute bottom-5 left-5 right-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/25 shadow-2xl backdrop-blur-md"><div className="bg-slate-950/85 p-5 text-white"><div className="text-2xl font-semibold"><T id="fed74d8468c4bd63" /></div><div className="mt-1 text-xs text-slate-300"><T id="ad4ef568c26df456" /></div></div><div className="bg-orange-500/90 p-5 text-slate-950"><div className="text-2xl font-semibold"><T id="f59c006ecd514601" /></div><div className="mt-1 text-xs"><T id="6c79d0a5a310d301" /></div></div></div></div>
+          <div className="relative min-h-[520px] overflow-hidden rounded-2xl"><Image src="/images/kc/products/factory-exterior.webp" alt="KC Induction manufacturing and engineering facility" fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" /><div className="absolute bottom-5 left-5 right-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/25 shadow-2xl backdrop-blur-md"><div className="bg-slate-950/85 p-5 text-white"><div className="text-2xl font-semibold"><T id="fed74d8468c4bd63" /></div><div className="mt-1 text-xs text-slate-300"><T id="ad4ef568c26df456" /></div></div><div className="bg-orange-500/90 p-5 text-slate-950"><div className="text-2xl font-semibold"><T id="f59c006ecd514601" /></div><div className="mt-1 text-xs"><T id="6c79d0a5a310d301" /></div></div></div></div>
           <div><p className="section-kicker"><T id="f21fae3a046cbc8c" /></p><h2 className="section-title mt-4"><T id="df7560909f27c63d" /></h2><p className="mt-6 text-lg leading-8 text-slate-600"><T id="a1aadad5cc17693a" /></p>
             <div className="mt-9 grid gap-6 sm:grid-cols-2">{[[CircuitBoard, "5th-gen digital control", "Self-developed control, live status and energy tracking."], [Target, "Application engineering", "Frequency, power and coil matched to the workpiece."], [Layers3, "Custom induction coils", "Field geometry designed for even, repeatable heating."], [Factory, "Line integration", "Cooling, handling, robotics, conveyors and PLC control."], [ShieldCheck, "Built-in protection", "Hardware and software safeguards for demanding production."], [Gauge, "Process feedback", "Temperature and energy data for tighter process control."]].map(([Icon, title, copy]) => { const Component = Icon as typeof Zap; return <div key={title as string} className="flex gap-4"><div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-orange-600"><Component className="h-5 w-5" /></div><div><h3 className="font-semibold"><TV>{title as string}</TV></h3><p className="mt-1 text-sm leading-6 text-slate-600"><TV>{copy as string}</TV></p></div></div>; })}</div>
           </div>

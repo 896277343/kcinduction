@@ -18,7 +18,7 @@ describe("localized page metadata", () => {
       openGraph: { title: "Products", description: "Power supplies", url: "https://www.kc-induction.com/products" },
     }, "ar", "/products");
 
-    expect(metadata.title).toBe("ar:Products");
+    expect(metadata.title).toBe("ar:Products | KC Induction");
     expect(metadata.description).toBe("ar:Power supplies");
     expect(metadata.alternates?.canonical).toBe("https://www.kc-induction.com/ar/products");
     expect(metadata.alternates?.languages).toEqual({

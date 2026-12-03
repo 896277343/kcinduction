@@ -8,6 +8,9 @@ export async function GET(request: NextRequest) {
     // Get title and description from the URL query params
     const title = searchParams.get("title");
     const description = searchParams.get("description");
+    if (!title || title.length > 120 || (description?.length ?? 0) > 300) {
+      return new Response("Invalid image text", { status: 400 });
+    }
 
     return new ImageResponse(
       (

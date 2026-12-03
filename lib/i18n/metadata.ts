@@ -20,13 +20,20 @@ export async function localizePageMetadata(source: Metadata, locale: Locale, pat
   const translations = await translateStrings(uniqueStrings, locale);
   const translated = new Map(uniqueStrings.map((value, index) => [value, translations[index]]));
   const text = (value: unknown) => typeof value === "string" ? translated.get(value) ?? value : value;
-  const socialTitle = typeof source.title === "string" ? text(source.title) : undefined;
+  const translatedTitle = text(source.title);
+  const brandSuffix = " | KC Induction";
+  const pageTitle = typeof translatedTitle === "string" &&
+    !translatedTitle.includes("KC Induction") &&
+    translatedTitle.length + brandSuffix.length <= 62
+    ? `${translatedTitle}${brandSuffix}`
+    : translatedTitle;
+  const socialTitle = typeof pageTitle === "string" ? pageTitle : undefined;
   const socialDescription = text(source.description);
 
   return {
     ...source,
     metadataBase: new URL(siteConfig.site_domain),
-    title: text(source.title) as Metadata["title"],
+    title: pageTitle as Metadata["title"],
     description: text(source.description) as Metadata["description"],
     alternates: {
       ...source.alternates,

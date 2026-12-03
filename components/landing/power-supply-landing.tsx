@@ -2,7 +2,7 @@
 import { T, TV } from "@/components/i18n/text";
 import Image from "next/image";
 import Link from "@/components/i18n/link";
-import Script from "next/script";
+import { JsonLd } from "@/components/json-ld";
 import { Activity, ArrowRight, BarChart3, Check, Factory, Gauge, Leaf, ShieldCheck, SlidersHorizontal, Sparkles, Waves, Zap } from "lucide-react";
 import type { PowerSupplyPage } from "@/lib/power-supply-pages";
 import { powerSupplyPageList } from "@/lib/power-supply-pages";
@@ -10,8 +10,8 @@ import { siteConfig } from "@/site.config";
 
 export function PowerSupplyLanding({ page }: { page: PowerSupplyPage }) {
   const contactHref = `/contact?product=${encodeURIComponent("Digital induction heating power supply")}&source=${encodeURIComponent(`/${page.slug}`)}`;
-  return <main className="bg-[#07111b] text-white">
-    <Script id={`${page.band.toLowerCase()}-power-supply-schema`} type="application/ld+json">{JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: page.name, brand: { "@type": "Brand", name: "KC Induction" }, manufacturer: { "@type": "Organization", name: siteConfig.brand.legalName }, description: `${page.range} digital induction heating power supplies for ${page.applications}.`, url: `${siteConfig.site_domain}/${page.slug}` })}</Script>
+  return <div className="bg-[#07111b] text-white">
+    <JsonLd id={`${page.band.toLowerCase()}-power-supply-schema`} data={{ "@context": "https://schema.org", "@type": "Product", name: page.name, brand: { "@type": "Brand", name: "KC Induction" }, manufacturer: { "@type": "Organization", name: siteConfig.brand.legalName }, description: `${page.range} digital induction heating power supplies for ${page.applications}.`, url: `${siteConfig.site_domain}/${page.slug}` }} />
 
     <section className="relative isolate overflow-hidden border-b border-white/10 bg-[#07111b] py-14 sm:py-18">
       <div className="absolute -left-40 top-10 h-96 w-96 rounded-full bg-orange-500/10 blur-3xl" />
@@ -58,5 +58,5 @@ export function PowerSupplyLanding({ page }: { page: PowerSupplyPage }) {
     <section className="py-20"><div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10"><p className="section-kicker"><T id="fb7b74262e0252e3" /></p><div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{powerSupplyPageList.map((item) => <Link key={item.slug} href={`/${item.slug}`} className={`rounded-xl border p-6 transition ${item.slug === page.slug ? "border-orange-400 bg-orange-400/10" : "border-white/10 bg-white/[.04] hover:bg-white/[.08]"}`}><div className="text-sm font-bold text-orange-300">{<TV>{item.band}</TV>} · {<TV>{item.range}</TV>}</div><div className="mt-3 font-semibold"><TV>{item.name.replace(" Induction Power Supply","")}</TV></div><div className="mt-2 text-xs leading-5 text-slate-400">{<TV>{item.depth}</TV>}</div></Link>)}</div></div></section>
 
     <section className="bg-orange-500 py-20 text-slate-950"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:px-10"><div><h2 className="text-4xl font-semibold tracking-tight"><T id="a88a7048dce5dcbf" /></h2><p className="mt-4 max-w-3xl leading-7 text-slate-900/75"><T id="a7d351fd90c63f68" /></p></div><Link href={contactHref} className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-md bg-slate-950 px-7 font-semibold text-white hover:bg-slate-800"><T id="5d38c9426739fefe" /> <ArrowRight className="h-5 w-5" /></Link></div></section>
-  </main>;
+  </div>;
 }

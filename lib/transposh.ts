@@ -13,7 +13,10 @@ export async function translateStrings(strings: string[], locale: Locale): Promi
     console.warn("Transposh Headless API is not configured; returning source content");
     return strings;
   }
-  const nonEmpty = strings.map((value, index) => ({ value, index })).filter(({ value }) => value.trim());
+  // Translate around the brand name so machine translation cannot rename it.
+  const brand = "KC Induction";
+  const parts = strings.map((value) => value.split(brand));
+  const nonEmpty = parts.flatMap((segments, stringIndex) => segments.map((value, partIndex) => ({ value, stringIndex, partIndex }))).filter(({ value }) => value.trim());
   if (!nonEmpty.length) return strings;
   try {
     const response = await fetch(`${apiBase}/wp-json/transposh/v1/translate`, {
@@ -27,9 +30,10 @@ export async function translateStrings(strings: string[], locale: Locale): Promi
     if (!response.ok) return strings;
     const payload = (await response.json()) as TranslationResponse;
     if (!Array.isArray(payload.results) || payload.results.length !== nonEmpty.length) return strings;
-    const results = [...strings];
-    nonEmpty.forEach(({ index }, resultIndex) => { results[index] = payload.results![resultIndex] || strings[index]; });
-    return results;
+    nonEmpty.forEach(({ stringIndex, partIndex, value }, resultIndex) => {
+      parts[stringIndex][partIndex] = payload.results![resultIndex] || value;
+    });
+    return parts.map((segments) => segments.join(brand));
   } catch (error) {
     console.warn(`Transposh translation request failed: ${error instanceof Error ? error.message : "Unknown error"}`);
     return strings;
@@ -50,6 +54,18 @@ export async function translateCatalog(catalog: Record<string, string>, locale: 
     results.forEach((values, batchIndex) => {
       batches[offset + batchIndex].forEach(([key, source], index) => { translated[key] = values[index] || source; });
     });
+  }
+  const heroHeadlines: Partial<Record<Locale, [string, string]>> = {
+    ko: ["필요한 곳에 정확하게 열을 전달합니다.", "공정에 맞춘 유도 가열."],
+    de: ["Wärme genau dort, wo sie gebraucht wird.", "Abgestimmt auf Ihren Prozess."],
+    ar: ["الحرارة بدقة حيث تحتاج إليها.", "حلول تسخين حثي تناسب عمليتك."],
+    ru: ["Тепло именно там, где оно необходимо.", "Под вашу технологическую задачу."],
+    es: ["Calor preciso donde se necesita.", "Adaptado a su proceso."],
+  };
+  const headline = heroHeadlines[locale];
+  if (headline) {
+    translated["90e8c9272a1b17ea"] = headline[0];
+    translated["f206a5b0230f3f6b"] = headline[1];
   }
   return translated;
 }

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { T, TV } from "@/components/i18n/text";
 import Image from "next/image";
 import Link from "@/components/i18n/link";
-import Script from "next/script";
+import { JsonLd } from "@/components/json-ld";
 import type { Metadata } from "next";
 import { ArrowRight, Box, Check, CircuitBoard, Gauge, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { siteConfig } from "@/site.config";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default function ProductsPage() {
   return (
     <div className="bg-[#07111b] text-white">
-      <Script id="products-schema" type="application/ld+json">{JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "KC Digital Induction Heating Power Supplies", url: `${siteConfig.site_domain}/products`, description: "Digital induction heating power supplies across medium, ultrasonic, high and ultra-high frequency ranges." })}</Script>
+      <JsonLd id="products-schema" data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "KC Digital Induction Heating Power Supplies", url: `${siteConfig.site_domain}/products`, description: "Digital induction heating power supplies across medium, ultrasonic, high and ultra-high frequency ranges." }} />
 
       <section className="relative isolate overflow-hidden border-b border-white/10 py-24 sm:py-32">
         <Image src="/images/kc/products/production-floor.webp" alt="KC Induction digital power supply production floor" fill priority className="object-cover" sizes="100vw" />

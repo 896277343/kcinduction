@@ -106,7 +106,6 @@ export default async function RootLayout({
             s1.async = true;
             s1.src = 'https://embed.tawk.to/67ce8e9cec6c18190fe222e8/1ilvdq5e0';
             s1.charset = 'UTF-8';
-            s1.setAttribute('crossorigin', '*');
             s0.parentNode.insertBefore(s1, s0);
           })();
         `}</Script>

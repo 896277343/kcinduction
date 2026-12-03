@@ -14,7 +14,7 @@ export function proxy(request: NextRequest) {
   const publicPath = isLocale(firstSegment)
     ? `/${pathname.split("/").slice(2).join("/")}`
     : pathname;
-  const localePrefix = isLocale(firstSegment) ? `/${firstSegment}` : "";
+  const localePrefix = isLocale(firstSegment) && firstSegment !== defaultLocale ? `/${firstSegment}` : "";
 
   if (retiredProductSlugs.has(publicPath.split("/")[2]) && /^\/products\/[^/]+\/?$/.test(publicPath)) {
     return NextResponse.redirect(new URL(`${localePrefix}/products`, request.url), 301);
@@ -40,6 +40,7 @@ export function proxy(request: NextRequest) {
   if (!isLocale(firstSegment)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
+    url.searchParams.set("_kc_internal_locale", "1");
     if (url.hostname === "localhost" || url.hostname === "127.0.0.1") url.protocol = "http:";
     return NextResponse.rewrite(url);
   }

@@ -19,7 +19,7 @@ export function Footer() {
               <h3 className="sr-only">{siteConfig.site_name}</h3>
               <Image
                 src={siteConfig.brand.logoPath}
-                alt="Logo"
+                alt="KC Induction"
                 width={210}
                 height={68}
                 className="h-14 w-auto"
@@ -63,6 +63,7 @@ export function Footer() {
             {siteConfig.footer.copyrightYears}.
           </p>
           <Link href="/privacy-policy" className="text-sm hover:underline underline-offset-4"><T id="506ff394621596dd" /></Link>
+          <Link href="/about" className="text-sm hover:underline underline-offset-4"><TV>About</TV></Link>
         </Container>
       </Section>
     </footer>
